@@ -1,20 +1,39 @@
-# Ripstop for Kotlin
+<p align="center">
+  <a href="https://ripstop.dev"><img src="https://ripstop.dev/mark.png" width="56" alt="Ripstop"></a>
+</p>
 
-**Remote config, update walls and maintenance mode for Android.**
-Decided at the edge, verified on device.
+<h1 align="center">Ripstop Kotlin SDK</h1>
 
-[![CI](https://github.com/ripstop-dev/ripstop-kotlin/actions/workflows/ci.yaml/badge.svg)](https://github.com/ripstop-dev/ripstop-kotlin/actions/workflows/ci.yaml)
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/ripstop-dev/ripstop-kotlin/actions/workflows/ci.yml"><img src="https://github.com/ripstop-dev/ripstop-kotlin/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+</p>
 
-## Install
+<p align="center">
+  <b>Remote config, update walls and maintenance mode for Android — decided at the edge, verified on device.</b>
+</p>
+
+## Installation
+
+Not on Maven Central yet. Until `dev.ripstop:ripstop` is published, include the
+repo as a composite build:
 
 ```kotlin
+// settings.gradle.kts
+includeBuild("../ripstop-kotlin")
+```
+
+```kotlin
+// build.gradle.kts
 dependencies {
-    implementation("dev.ripstop:ripstop:0.1.0")
+    implementation("dev.ripstop:ripstop")
 }
 ```
 
-## Quickstart
+Gradle substitutes the coordinates with the local build. Copying `src/` in as a
+source module works too — it is one module with a single ~100 KB dependency.
+
+## Quick Start
 
 ```kotlin
 // Off the main thread — init performs the first check.
