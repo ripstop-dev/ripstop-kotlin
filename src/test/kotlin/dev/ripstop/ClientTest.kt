@@ -17,8 +17,8 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * What the client promises when things go wrong — the only time anybody finds
- * out whether a config SDK was written carefully.
+ * What the client promises when things go wrong, which is the only time
+ * anybody finds out whether a config SDK was written carefully.
  *
  * These sign with a real Ed25519 key pair and a stub transport, so the
  * verification path is exercised for real. A verifier that is mocked in tests
@@ -135,7 +135,7 @@ class ClientTest {
     @Test
     fun `a version we cannot read earns no opinion`() {
         // The caller supplies `appVersion` because this library takes no
-        // Context to read it from, which puts the value in their hands — so
+        // Context to read it from, which puts the value in their hands, so
         // the common mistakes have to fail open rather than wall somebody.
         // A display string with the versionCode in it is the one people reach
         // for, and `versionName` is free-form enough to be anything at all.

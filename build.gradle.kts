@@ -11,9 +11,9 @@ repositories { mavenCentral() }
 
 dependencies {
     // The only dependency, and a deliberate one. The JVM has had Ed25519 in
-    // JCA since Java 15, but Android does not expose it below API 33 — an SDK
-    // whose signature checking silently stops working on most of the installed
-    // base would be worse than useless. ed25519-java is ~100 KB, pure Java,
+    // JCA since Java 15, but Android does not expose it below API 33, and an
+    // SDK whose signature checking silently stops working on most of the
+    // installed base would be worse than useless. ed25519-java is ~100 KB, pure Java,
     // and works everywhere this library does.
     implementation("net.i2p.crypto:eddsa:0.3.0")
 

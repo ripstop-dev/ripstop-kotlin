@@ -52,7 +52,7 @@ class VectorsTest {
             val case = cases.getJSONObject(i)
             val name = case.getString("name")
 
-            // The patch replaces whole top-level keys — never a deep merge.
+            // The patch replaces whole top-level keys, never a deep merge.
             val merged = JSONObject(base.toString())
             case.optJSONObject("patch")?.let { patch ->
                 for (key in patch.keys()) merged.put(key, patch.get(key))

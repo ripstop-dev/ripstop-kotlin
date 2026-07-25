@@ -11,7 +11,7 @@ import java.util.Base64
  * Ed25519 verification of the exact bytes the server signed.
  *
  * Not JCA. The JVM has had Ed25519 in the standard library since Java 15, but
- * Android does not expose it below API 33 — so an SDK built on JCA would
+ * Android does not expose it below API 33, so an SDK built on JCA would
  * silently stop verifying signatures on most of the installed base, which is
  * the worst possible failure: it looks like it works.
  *
@@ -30,9 +30,9 @@ class SignatureVerifier(
     private val spec = EdDSANamedCurveTable.getByName(EdDSANamedCurveTable.ED_25519)
 
     /**
-     * True only for a genuine signature by the named key. Every failure —
-     * unknown key, malformed base64, wrong length, bad signature — is a plain
-     * false, and callers then fall back to cache.
+     * True only for a genuine signature by the named key. Every failure is a
+     * plain false: an unknown key, malformed base64, the wrong length, a bad
+     * signature. Callers then fall back to cache.
      */
     fun verify(body: ByteArray, signature: String, keyId: String): Boolean {
         val encoded = keys[keyId] ?: return false

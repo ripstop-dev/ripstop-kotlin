@@ -10,7 +10,7 @@ import java.net.URL
  *
  * Every rule here exists to protect the host app from us. A config service that
  * can hang your launch, crash on a malformed response, or lock users out
- * because a CDN had a bad minute is worse than no config service — so the fetch
+ * because a CDN had a bad minute is worse than no config service, so the fetch
  * is bounded, every failure path resolves to a decision, and the cache is
  * re-verified rather than trusted.
  *
@@ -53,7 +53,7 @@ class Ripstop private constructor(
         /**
          * Starts the SDK and performs the first check.
          *
-         * Never throws. A missing network, a wrong key, a mangled response —
+         * Never throws. A missing network, a wrong key, a mangled response:
          * all of them produce a working instance whose decision is [RsDecision.None].
          *
          * Blocking, so call it off the main thread; the SDK deliberately does
@@ -62,13 +62,13 @@ class Ripstop private constructor(
          * [appVersion] is required here, unlike in the Swift and Flutter SDKs,
          * which read the installed version themselves. Reading it on Android
          * means `PackageManager.getPackageInfo(context.packageName, 0)`, and
-         * this library takes no `Context` — the same reason it ships no
+         * this library takes no `Context`, the same reason it ships no
          * SharedPreferences storage. Pass `BuildConfig.VERSION_NAME`: the
          * Android Gradle plugin generates it from your `versionName`, so it is
          * the same string `PackageManager` would return and it cannot drift
          * from the installed build the way a literal can.
          *
-         * The version only — `4.1.0`, not `4.1.0 (312)`. `versionCode` is not
+         * The version only: `4.1.0`, not `4.1.0 (312)`. `versionCode` is not
          * part of a semantic version, and these are compared as semantic
          * versions.
          */
@@ -197,7 +197,7 @@ class Ripstop private constructor(
     /**
      * Adopts a stored payload only if it still verifies. A cache is a file on a
      * device someone else may control, so it gets the same scrutiny the network
-     * does — this is what stops "edit the cache, escape the update wall".
+     * does. This is what stops "edit the cache, escape the update wall".
      */
     private fun adopt(cached: CachedConfig, newSource: ConfigSource) {
         val body = cached.body.toByteArray(Charsets.UTF_8)

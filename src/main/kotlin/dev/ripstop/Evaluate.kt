@@ -1,7 +1,7 @@
 package dev.ripstop
 
 /**
- * The decision engine — a direct port of the reference evaluator, and it must
+ * The decision engine: a direct port of the reference evaluator, and it must
  * stay one. `VectorsTest` runs the same golden file the TypeScript, Dart, Swift
  * and JavaScript implementations run, so drift is a red test rather than a
  * support ticket.
@@ -34,7 +34,7 @@ fun evaluate(config: RipstopConfig, ctx: EvaluateContext): RsDecision {
     }
 
     // 2–3. Force and soft both need a rule for this platform and a version we
-    // can read. Missing either is not an error — it is "no opinion".
+    // can read. Missing either is not an error: it is "no opinion".
     val entry = config.update[ctx.platform] ?: return RsDecision.None
     if (version == null) return RsDecision.None
 

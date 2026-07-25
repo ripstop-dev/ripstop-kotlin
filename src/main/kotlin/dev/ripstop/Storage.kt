@@ -8,7 +8,7 @@ import org.json.JSONObject
  * The payload is stored *with* its signature and re-verified on read, so a
  * cached config carries exactly as much authority as a fresh one. Editing the
  * stored value gets you a failed verification and an app that behaves as if it
- * had no rules — never one that obeys a forged wall.
+ * had no rules, never one that obeys a forged wall.
  */
 
 data class CachedConfig(
@@ -31,7 +31,7 @@ data class SnoozeRecord(
  * Swap this out for SharedPreferences, DataStore, or nothing at all in tests.
  *
  * The SDK does not depend on Android, so it cannot provide a SharedPreferences
- * implementation itself — four lines in your app wires one up, and in exchange
+ * implementation itself. Four lines in your app wires one up, and in exchange
  * the library stays usable from plain JVM code and from tests.
  */
 interface RipstopStorage {

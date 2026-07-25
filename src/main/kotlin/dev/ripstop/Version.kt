@@ -8,7 +8,7 @@ package dev.ripstop
  * `4.11.0.2`; missing segments are zero, so `1.2` and `1.2.0` are the same
  * version. Build metadata is ignored entirely.
  *
- * A string outside the grammar is not an error — it parses to null, and the
+ * A string outside the grammar is not an error: it parses to null, and the
  * evaluator treats an unreadable version as "no opinion" and lets the app run.
  * Failing open is the whole safety story: a typo in a version must never lock
  * a user out of their own app.
