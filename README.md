@@ -1,6 +1,6 @@
 # Ripstop for Kotlin
 
-**Force update, kill switch, maintenance mode and remote config for Android.**
+**Remote config, update walls and maintenance mode for Android.**
 Decided at the edge, verified on device.
 
 [![CI](https://github.com/ripstop-dev/ripstop-kotlin/actions/workflows/ci.yaml/badge.svg)](https://github.com/ripstop-dev/ripstop-kotlin/actions/workflows/ci.yaml)
@@ -27,7 +27,6 @@ val ripstop = Ripstop.init(
 when (val decision = ripstop.check()) {
     is RsDecision.ForceUpdate -> showBlockingWall(decision)
     is RsDecision.SoftUpdate  -> showDismissibleSheet(decision)
-    is RsDecision.Killed      -> showWithdrawn(decision.message)
     is RsDecision.Maintenance -> showMaintenance(decision)
     RsDecision.None           -> Unit   // carry on
 }
@@ -64,9 +63,9 @@ val enabled = ripstop.values["checkout_enabled"] as? Boolean ?: true
 | No network | The last **signed** payload drives the decision |
 | No network, no cache | `RsDecision.None` — your app runs, unrestricted |
 | Server returns 500, or times out | Cache, then `None` |
-| Signature doesn't verify | Treated as a failure. A forged payload can never kill your app |
+| Signature doesn't verify | Treated as a failure. A forged payload can never block your app |
 | Cache edited on device | Re-verified on read, so it grants nothing |
-| Kill switch on, then network lost | The kill **stays**, until a fresh signed payload clears it |
+| Maintenance on, then network lost | The wall **stays**, until a fresh signed payload clears it |
 
 ## Why not JCA for Ed25519
 

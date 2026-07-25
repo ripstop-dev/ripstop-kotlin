@@ -47,25 +47,26 @@ class ClientTest {
         return Base64.getEncoder().encodeToString(engine.sign())
     }
 
-    private fun payload(kill: Boolean = false, min: String = "4.0.0", target: String = "4.2.0") =
-        JSONObject()
-            .put("v", 1).put("app", "app_test").put("env", "production")
-            .put("published_at", "2026-01-01T00:00:00Z").put("key_id", keyId)
-            .put("kill", JSONObject().put("active", kill).put("platforms", emptyList<String>())
-                .put("version_ranges", emptyList<String>()).put("message_key", "kill_default"))
-            .put("maintenance", JSONObject().put("active", false).put("starts_at", JSONObject.NULL)
-                .put("ends_at", JSONObject.NULL).put("message_key", "maint_default")
-                .put("show_eta", true))
-            .put("update", JSONObject().put("android", JSONObject()
-                .put("min", min).put("target", target)
-                .put("store_url", "https://play.google.com/store/apps/details?id=x")
-                .put("soft", JSONObject().put("max_snoozes", 2).put("cooldown_hours", 24))))
-            .put("values", JSONObject().put("checkout_enabled", true))
-            .put("messages", JSONObject().put("en", JSONObject()
-                .put("force_title", "Update required").put("force_body", "Please update.")
-                .put("soft_title", "Update available").put("soft_body", "Ready.")
-                .put("kill_default", "App unavailable")))
-            .toString()
+    private fun payload(
+        maintenance: Boolean = false,
+        min: String = "4.0.0",
+        target: String = "4.2.0",
+    ) = JSONObject()
+        .put("v", 1).put("app", "app_test").put("env", "production")
+        .put("published_at", "2026-01-01T00:00:00Z").put("key_id", keyId)
+        .put("maintenance", JSONObject().put("active", maintenance)
+            .put("starts_at", JSONObject.NULL).put("ends_at", JSONObject.NULL)
+            .put("message_key", "maint_default").put("show_eta", true))
+        .put("update", JSONObject().put("android", JSONObject()
+            .put("min", min).put("target", target)
+            .put("store_url", "https://play.google.com/store/apps/details?id=x")
+            .put("soft", JSONObject().put("max_snoozes", 2).put("cooldown_hours", 24))))
+        .put("values", JSONObject().put("checkout_enabled", true))
+        .put("messages", JSONObject().put("en", JSONObject()
+            .put("force_title", "Update required").put("force_body", "Please update.")
+            .put("soft_title", "Update available").put("soft_body", "Ready.")
+            .put("maint_default", "Down for maintenance")))
+        .toString()
 
     /** Serves what the test asked for, and counts calls. */
     private class Stub(
@@ -126,8 +127,8 @@ class ClientTest {
 
     @Test
     fun `a forged signature is refused and the app runs`() {
-        val gate = boot(stub(payload(kill = true), corrupt = true))
-        assertEquals(RsDecision.None, gate.check(), "an unverified payload must never kill an app")
+        val gate = boot(stub(payload(maintenance = true), corrupt = true))
+        assertEquals(RsDecision.None, gate.check(), "an unverified payload must never block an app")
         assertEquals(ConfigSource.NONE, gate.source)
     }
 
@@ -140,12 +141,15 @@ class ClientTest {
     @Test
     fun `a network failure falls back to the cached payload`() {
         val storage = InMemoryStorage()
-        val good = stub(payload(kill = true))
-        assertIs<RsDecision.Killed>(boot(good, storage = storage).check())
+        val good = stub(payload(maintenance = true))
+        assertIs<RsDecision.Maintenance>(boot(good, storage = storage).check())
 
         val broken = stub(payload()).also { it.status = 500 }
         val second = boot(broken, storage = storage)
-        assertIs<RsDecision.Killed>(second.check(), "a kill must survive the network going away")
+        assertIs<RsDecision.Maintenance>(
+            second.check(),
+            "maintenance must survive the network going away",
+        )
         assertEquals(ConfigSource.CACHED, second.source)
     }
 
@@ -160,9 +164,9 @@ class ClientTest {
     @Test
     fun `a tampered cache is refused`() {
         val storage = InMemoryStorage()
-        boot(stub(payload(kill = true)), storage = storage)
+        boot(stub(payload(maintenance = true)), storage = storage)
 
-        // Someone edits the stored payload to lift the kill.
+        // Someone edits the stored payload to lift the maintenance wall.
         val raw = JSONObject(storage.read("ripstop.config.$apiKey")!!)
         raw.put("body", payload())
         storage.write("ripstop.config.$apiKey", raw.toString())

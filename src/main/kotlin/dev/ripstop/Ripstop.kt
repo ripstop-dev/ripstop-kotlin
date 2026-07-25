@@ -184,7 +184,7 @@ class Ripstop private constructor(
     /**
      * Adopts a stored payload only if it still verifies. A cache is a file on a
      * device someone else may control, so it gets the same scrutiny the network
-     * does — this is what stops "edit the cache, escape the kill switch".
+     * does — this is what stops "edit the cache, escape the update wall".
      */
     private fun adopt(cached: CachedConfig, newSource: ConfigSource) {
         val body = cached.body.toByteArray(Charsets.UTF_8)

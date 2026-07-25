@@ -11,19 +11,10 @@ import org.json.JSONObject
  * ships with Android and is a test-time dependency on the JVM.
  *
  * Forgiving in exactly one direction: unknown fields are ignored, so a newer
- * control plane can add one without breaking apps already in the field.
+ * control plane can add one without breaking apps already in the field. The
+ * retired `kill` block rides the same rule: an old cached payload that still
+ * carries one parses fine and the block is simply never read.
  */
-
-data class VersionRange(val from: String?, val to: String?)
-
-data class KillSwitch(
-    val active: Boolean,
-    /** Empty means every platform. */
-    val platforms: List<String>,
-    /** Empty means every version. */
-    val versionRanges: List<VersionRange>,
-    val messageKey: String,
-)
 
 data class Maintenance(
     /** Server-evaluated at fetch time. The device never checks the schedule. */
@@ -52,7 +43,6 @@ data class RipstopConfig(
     val env: String,
     val publishedAt: String,
     val keyId: String,
-    val kill: KillSwitch,
     val maintenance: Maintenance,
     /** Keyed by platform: `ios`, `android`, `web`. */
     val update: Map<String, UpdateEntry>,
@@ -72,7 +62,6 @@ data class RipstopConfig(
         }
 
         internal fun fromJson(json: JSONObject): RipstopConfig {
-            val killJson = json.optJSONObject("kill")
             val maintenanceJson = json.optJSONObject("maintenance")
 
             val update = mutableMapOf<String, UpdateEntry>()
@@ -116,24 +105,6 @@ data class RipstopConfig(
                 env = json.optString("env", "production"),
                 publishedAt = json.optString("published_at", ""),
                 keyId = json.optString("key_id", ""),
-                kill = KillSwitch(
-                    active = killJson?.optBoolean("active", false) ?: false,
-                    platforms = killJson?.optJSONArray("platforms")
-                        ?.let { array -> (0 until array.length()).mapNotNull { array.opt(it) as? String } }
-                        ?: emptyList(),
-                    versionRanges = killJson?.optJSONArray("version_ranges")
-                        ?.let { array ->
-                            (0 until array.length()).mapNotNull { index ->
-                                array.optJSONObject(index)?.let {
-                                    VersionRange(
-                                        from = it.opt("from") as? String,
-                                        to = it.opt("to") as? String,
-                                    )
-                                }
-                            }
-                        } ?: emptyList(),
-                    messageKey = killJson?.optString("message_key", "kill_default") ?: "kill_default",
-                ),
                 maintenance = Maintenance(
                     active = maintenanceJson?.optBoolean("active", false) ?: false,
                     startsAt = maintenanceJson?.opt("starts_at") as? String,

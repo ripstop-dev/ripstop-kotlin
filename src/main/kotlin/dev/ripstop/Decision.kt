@@ -8,9 +8,6 @@ package dev.ripstop
  * fallthrough that shows nobody anything.
  */
 sealed interface RsDecision {
-    /** This build is dead. Not dismissible. */
-    data class Killed(val message: String) : RsDecision
-
     /** The service is down on purpose. [endsAt] is display only. */
     data class Maintenance(
         val title: String,

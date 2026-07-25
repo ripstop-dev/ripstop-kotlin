@@ -101,7 +101,6 @@ class VectorsTest {
     }
 
     private fun typeName(d: RsDecision): String = when (d) {
-        is RsDecision.Killed -> "kill"
         is RsDecision.Maintenance -> "maintenance"
         is RsDecision.ForceUpdate -> "force"
         is RsDecision.SoftUpdate -> "soft"
@@ -109,7 +108,6 @@ class VectorsTest {
     }
 
     private fun field(d: RsDecision, name: String): Any? = when {
-        d is RsDecision.Killed && name == "message" -> d.message
         d is RsDecision.Maintenance && name == "title" -> d.title
         d is RsDecision.Maintenance && name == "message" -> d.message
         d is RsDecision.Maintenance && name == "endsAt" -> d.endsAt

@@ -6,7 +6,7 @@ package dev.ripstop
  * and JavaScript implementations run, so drift is a red test rather than a
  * support ticket.
  *
- * Order is law: kill → maintenance → force → soft → none, first match wins.
+ * Order is law: maintenance → force → soft → none, first match wins.
  * Nothing here compares the device's wall clock to a server timestamp;
  * scheduled maintenance is decided on the server and snooze cooldowns are
  * measured against the device's own snooze stamp.
@@ -20,28 +20,7 @@ private fun message(config: RipstopConfig, locale: String, key: String): String 
 fun evaluate(config: RipstopConfig, ctx: EvaluateContext): RsDecision {
     val version = parseVersion(ctx.appVersion)
 
-    // 1. Kill.
-    val kill = config.kill
-    if (kill.active) {
-        val platformMatch = kill.platforms.isEmpty() || ctx.platform in kill.platforms
-
-        var rangeMatch = kill.versionRanges.isEmpty()
-        if (!rangeMatch && version != null) {
-            rangeMatch = kill.versionRanges.any { range ->
-                val from = range.from?.let { parseVersion(it) }
-                val to = range.to?.let { parseVersion(it) }
-                if (from != null && compareParsed(version, from) < 0) return@any false
-                if (to != null && compareParsed(version, to) > 0) return@any false
-                true
-            }
-        }
-
-        if (platformMatch && rangeMatch) {
-            return RsDecision.Killed(message(config, ctx.locale, kill.messageKey))
-        }
-    }
-
-    // 2. Maintenance.
+    // 1. Maintenance.
     val maintenance = config.maintenance
     if (maintenance.active) {
         return RsDecision.Maintenance(
@@ -54,7 +33,7 @@ fun evaluate(config: RipstopConfig, ctx: EvaluateContext): RsDecision {
         )
     }
 
-    // 3–4. Force and soft both need a rule for this platform and a version we
+    // 2–3. Force and soft both need a rule for this platform and a version we
     // can read. Missing either is not an error — it is "no opinion".
     val entry = config.update[ctx.platform] ?: return RsDecision.None
     if (version == null) return RsDecision.None
@@ -92,9 +71,9 @@ fun evaluate(config: RipstopConfig, ctx: EvaluateContext): RsDecision {
  * The fail-open state machine. Any failure falls back to the last cached
  * *signed* config; with no cache, behave as if there were no rules at all.
  *
- * Kill stickiness follows from this and is deliberate: a cached kill stays in
- * force until a fresh signed payload clears it, so flight mode is not an
- * escape hatch.
+ * Stickiness follows from this and is deliberate: a cached maintenance window
+ * or update wall stays in force until a fresh signed payload clears it, so
+ * flight mode is not an escape hatch.
  */
 fun resolveConfigSource(outcome: FetchOutcome, hasCache: Boolean): ConfigSource =
     if (outcome == FetchOutcome.OK) ConfigSource.FRESH

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking:** the kill switch is gone from the protocol. `RsDecision.Killed`
+  is removed and evaluation now runs maintenance → force → soft → none. A
+  legacy `kill` block in an old payload is ignored, like any unknown field.
+
 ## 0.1.0
 
 First release.

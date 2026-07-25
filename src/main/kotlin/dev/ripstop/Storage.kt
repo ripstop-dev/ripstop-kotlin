@@ -8,7 +8,7 @@ import org.json.JSONObject
  * The payload is stored *with* its signature and re-verified on read, so a
  * cached config carries exactly as much authority as a fresh one. Editing the
  * stored value gets you a failed verification and an app that behaves as if it
- * had no rules — never one that obeys a forged kill.
+ * had no rules — never one that obeys a forged wall.
  */
 
 data class CachedConfig(
