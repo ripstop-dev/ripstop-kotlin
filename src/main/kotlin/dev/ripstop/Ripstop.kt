@@ -58,6 +58,19 @@ class Ripstop private constructor(
          *
          * Blocking, so call it off the main thread; the SDK deliberately does
          * not choose a coroutine or threading model for you.
+         *
+         * [appVersion] is required here, unlike in the Swift and Flutter SDKs,
+         * which read the installed version themselves. Reading it on Android
+         * means `PackageManager.getPackageInfo(context.packageName, 0)`, and
+         * this library takes no `Context` — the same reason it ships no
+         * SharedPreferences storage. Pass `BuildConfig.VERSION_NAME`: the
+         * Android Gradle plugin generates it from your `versionName`, so it is
+         * the same string `PackageManager` would return and it cannot drift
+         * from the installed build the way a literal can.
+         *
+         * The version only — `4.1.0`, not `4.1.0 (312)`. `versionCode` is not
+         * part of a semantic version, and these are compared as semantic
+         * versions.
          */
         @JvmStatic
         @JvmOverloads

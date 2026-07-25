@@ -133,6 +133,19 @@ class ClientTest {
     }
 
     @Test
+    fun `a version we cannot read earns no opinion`() {
+        // The caller supplies `appVersion` because this library takes no
+        // Context to read it from, which puts the value in their hands — so
+        // the common mistakes have to fail open rather than wall somebody.
+        // A display string with the versionCode in it is the one people reach
+        // for, and `versionName` is free-form enough to be anything at all.
+        for (appVersion in listOf("", "4.1.0 (312)", "v3.0.0")) {
+            val gate = boot(stub(payload()), appVersion = appVersion)
+            assertEquals(RsDecision.None, gate.check(), appVersion)
+        }
+    }
+
+    @Test
     fun `an unknown key id is refused`() {
         val gate = boot(stub(payload()), keys = mapOf("other" to publicKeyB64))
         assertEquals(RsDecision.None, gate.check())
